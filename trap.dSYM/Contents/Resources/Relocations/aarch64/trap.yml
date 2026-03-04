@@ -1,0 +1,5 @@
+---
+triple:          'arm64-apple-darwin'
+binary-path:     '/Users/massimofas1/Desktop/programmi_c/lezione4/trap'
+relocations:     []
+...

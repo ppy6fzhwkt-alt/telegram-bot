@@ -1,0 +1,76 @@
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import (
+    ApplicationBuilder,
+    CommandHandler,
+    CallbackQueryHandler,
+    ContextTypes,
+)
+
+TOKEN = "7722253451:AAEC2IvGt6RdWZgxYcbeMeIei0E4FprlUfs"
+
+# --- DATI: lista prezzi (modifica come vuoi) ---
+PRICE_LIST = [
+    ("Hash Basic", "€9,99"),
+    ("Hash Pro", "€19,99"),
+    ("Hash Ultra", "€49,99"),
+]
+
+def main_menu_text() -> str:
+    return "🏷️ *Menu*\n\nPremi *# Hash* per vedere il listino prezzi."
+
+def main_menu_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("# Hash", callback_data="show_prices")]
+    ])
+
+def prices_text() -> str:
+    lines = ["💰 *Listino prezzi Hash*\n"]
+    for name, price in PRICE_LIST:
+        lines.append(f"• *{name}* — {price}")
+    lines.append("\n⬅️ Premi *Indietro* per tornare al menu.")
+    return "\n".join(lines)
+
+def prices_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("⬅️ Indietro", callback_data="back")]
+    ])
+
+from datetime import datetime
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        f"✅ VERSIONE NUOVA HASH\n🕒 {datetime.now()}",
+        reply_markup=main_menu_keyboard(),
+        parse_mode="Markdown",
+    )
+
+async def on_button(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+
+    try:
+        if query.data == "show_prices":
+            await query.edit_message_text(
+                text=prices_text(),
+                reply_markup=prices_keyboard(),
+                parse_mode="Markdown"
+            )
+        elif query.data == "back":
+            await query.edit_message_text(
+                text=main_menu_text(),
+                reply_markup=main_menu_keyboard(),
+                parse_mode="Markdown"
+            )
+    except Exception:
+        pass
+
+def main():
+    app = ApplicationBuilder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CallbackQueryHandler(on_button))
+
+    print("Bot avviato...")
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
